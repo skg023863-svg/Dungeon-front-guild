@@ -123,8 +123,8 @@ public class AStarPathfinder
     // 시작점부터 도작첨까지의 거리를 계산해주는 메서드
     int GetDistance(Vector3Int a, Vector3Int b)
     {
-        // 시작점과 도착점의 x축,y축의 차를 철대값으로 계산 후 더한 값
-        return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+        // 시작점과 도착점의 x축,y축의 차를 절대값으로 계산 후 더한 값
+        return (Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y)) * 10;
     }
     
     // Node의 TileType이 Road인지 아닌지 판별
