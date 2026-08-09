@@ -18,43 +18,41 @@ public class GameTime : MonoBehaviour
     private float _userTimeUnit = 180f;
     private float _nightTime = 120f;
     public int _userWeek;
-    
 
     private void Awake()
     {
         _nightImageObject.SetActive(false);
+
         if (SaveManager.Instance.LoadMap)
         {
             _userWeek = SaveManager.Instance.data.UserWeek;
             Debug.Log(_userWeek);
         }
-        else _userWeek = 0;
+        else
+        {
+            _userWeek = 0;
+        }
     }
-    
+
     public float UserTime
     {
         get => _userTime;
         set
         {
             _userTime = value;
-            
             UpdateTimeUI();
-            
+
             if (_userTime >= _nightTime && _userTime < _userTimeUnit)
             {
-                if (!_nightImageObject.activeSelf) 
+                if (!_nightImageObject.activeSelf)
                 {
                     _nightImageObject.SetActive(true);
                 }
             }
-            
-            if (_userTime >= _userTimeUnit)
-            {
-                _userTime -= _userTimeUnit;
-                _nightImageObject.SetActive(false);
-                UserWeek++;
-                SaveManager.Instance.Save();
-            }
+
+            // 중요:
+            // 기존처럼 180초에 자동으로 다음 주차로 넘기지 않는다.
+            // 턴 종료 및 다음 주차 이동은 TurnGuestExitManager가 담당한다.
         }
     }
 
@@ -72,47 +70,25 @@ public class GameTime : MonoBehaviour
     private void Start()
     {
         _week.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Week", new object[] { _userWeek });
-        /*_month.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Month", new object[] { _userMonth });
-        _year.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Year", new object[] { _userYear });*/
         _time.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Second", new object[] { (int)_userTime });
     }
 
-    /*private void Update()
-    {
-        _userTime += Time.deltaTime;
-        _time.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Second", new object[] { (int)_userTime });
-        _week.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Week", new object[] { _userWeek });
-
-        if (_userTime >= _nightTime && _userTime < _userTimeUnit && !_nightImageObject.activeSelf)
-        {
-            _nightImageObject.SetActive(true);
-        }
-        if (_userTime >= _userTimeUnit)
-        {
-            _userTime -= _userTimeUnit;
-            _nightImageObject.SetActive(false);
-            _userWeek++;
-            SaveManager.Instance.Save();
-        }
-        /*if (_userWeek >= _userWeekUnit)
-        {
-            _userWeek = 0;
-            _week.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Week", new object[] { _userWeek });
-            _userMonth++;
-            _month.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Month", new object[] { _userMonth });
-        }
-        if (_userMonth >= _userMonthUnit)
-        {
-            _userMonth = 0;
-            _month.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Month", new object[] { _userMonth });
-            _userYear++;
-            _year.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Year", new object[] { _userYear });
-        }#1#
-    }*/
-    
     private void Update()
     {
         UserTime += Time.deltaTime;
+    }
+
+    // 테스트용:
+    // 손님이 모두 퇴장했거나 4분 강제 종료가 끝나면
+    // TurnGuestExitManager가 이 함수를 호출해서 다음 주차로 넘긴다.
+    public void HandleTurnFinishedForTest()
+    {
+        _userTime = 0f;
+        _nightImageObject.SetActive(false);
+        UserWeek++;
+        SaveManager.Instance.Save();
+
+        Debug.Log($"[GameTime] 다음 주차로 이동 | CurrentWeek={_userWeek}");
     }
 
     private void UpdateTimeUI()
@@ -123,5 +99,18 @@ public class GameTime : MonoBehaviour
     private void UpdateWeekUI()
     {
         _week.text = LocalizationSettings.StringDatabase.GetLocalizedString("ProjectTable", "UI_Week", new object[] { _userWeek });
+    }
+
+    public void AdvanceToNextWeek()
+    {
+        _userTime = 0f;
+        _nightImageObject.SetActive(false);
+        UserWeek++;
+        SaveManager.Instance.Save();
+    }
+
+    public void NextOneWeek(int value)
+    {
+        UserTime = value;
     }
 }

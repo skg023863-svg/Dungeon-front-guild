@@ -7,7 +7,7 @@ public enum BuildType
     Building,
     TileBrush,
     CapacityFurniture,
-    ProfitableFurniture
+    FeeFurniture
 }
 
 public enum ETurnType
@@ -38,6 +38,10 @@ public class Building : MonoBehaviour
     [Header("해당 건물과 건축버튼 매칭용")]
     [SerializeField] private EFacilityType _facilityType;
 
+    public FurnitureTouchType furnitureTouchType;
+
+    public bool IsMenuOpen = false; // 건물 내부 진입하는 창에서 창 닫았어도 다시 열리게 체크
+
     private void Awake()
     {
         _canvas = GetComponentInChildren<Canvas>(true);
@@ -59,6 +63,25 @@ public class Building : MonoBehaviour
         _canvas?.gameObject.SetActive(true);
     }
 
+    //=== 건물 업그레이드 및 버튼 눌렀을때 뒤로가기시 창닫힘(메서드로 안닫으면 문제 심각)
+    public void CloseMenu()
+    {
+        Time.timeScale = 1f;
+        UIManager.Instance._buildButton.SetActive(true);
+        UIManager.Instance._topUIPanel.SetActive(true);
+        _canvas?.gameObject.SetActive(false);
+        UIManager.Instance.OpenMenu = false;
+        IsMenuOpen = false;
+        _cameraController.SetInputLock(false);
+        _cameraController._touchStartedOnBuilding = false;
+        if (GridBuildingSystem.Instance._temp != null)
+        {
+            GridBuildingSystem.Instance._temp.IsMenuOpen = false;
+            GridBuildingSystem.Instance._temp = null;
+        }
+    }
+
+
     public void BuildingEntered()
     {
         _cameraController.MoveToBuilding(
@@ -74,7 +97,16 @@ public class Building : MonoBehaviour
         UIManager.Instance.SetFurnitureButtonActive(_facilityType, true);
 
         InBuildingData.BuildingEntered();
-        // _cameraController.SetInputLock(false);
+        _cameraController.SetInputLock(false);
+        if (GridBuildingSystem.Instance._temp != null)
+        {
+            GridBuildingSystem.Instance._temp.IsMenuOpen = false;
+            GridBuildingSystem.Instance._temp = null;
+        }
+        //UIManager.Instance._buildButton.SetActive(true);
+        UIManager.Instance._topUIPanel.SetActive(true);
+        UIManager.Instance.OpenMenu = false;
+        Time.timeScale = 1f;
     }
 
     public void BuildingLevelUp()
@@ -84,6 +116,15 @@ public class Building : MonoBehaviour
         InBuildingData.BuildingLevelUp();
         _canvas?.gameObject.SetActive(false);
         _cameraController.SetInputLock(false);
+        if (GridBuildingSystem.Instance._temp != null)
+        {
+            GridBuildingSystem.Instance._temp.IsMenuOpen = false;
+            GridBuildingSystem.Instance._temp = null;
+        }
+        UIManager.Instance._buildButton.SetActive(true);
+        UIManager.Instance._topUIPanel.SetActive(true);
+        UIManager.Instance.OpenMenu = false;
+        Time.timeScale = 1f;
     }
     
     // 현재 위치에서 설치 가능여부 체크용 메서드
@@ -130,7 +171,7 @@ public class Building : MonoBehaviour
     // 정사각형용 회전
     private void RotateSquareBuilding()
     {
-        pivot.Rotate(0, 0, 90);
+        pivot.Rotate(0, 0, -90);
         rotateCount = (rotateCount + 1) % 4;
 
         var size = area.size;
@@ -186,5 +227,11 @@ public class Building : MonoBehaviour
         if (InBuildingRoot != null)
             Destroy(InBuildingRoot);  // 루트 삭제
         Destroy(gameObject);
+    }
+
+    // Placed를 외부에서 true로 복원하는 메서드 추가
+    public void RestorePlaced()
+    {
+        Placed = true;
     }
 }

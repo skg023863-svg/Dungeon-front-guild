@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(GuestMovementAgent))]
@@ -27,16 +29,31 @@ public class GuestController : MonoBehaviour
     [Header("퇴장 설정")]
     [SerializeField, Range(0f, 100f)] private float _exitChanceIncreasePerUse = 3f;
 
+    [Header("막힘 복구 설정")]
+    [SerializeField] private float _stuckRecoverTime = 3f;
+    [SerializeField] private float _stuckCheckMoveThreshold = 0.03f;
+
+    [Header("재사용 잠금 해제 기준")]
+    [SerializeField, Range(0, 100)] private int _reuseUnlockNeedValue = 30;
+
+    [Header("런타임 디버그")]
+    [SerializeField, Range(0f, 100f)] private float _currentExitChancePercent = 0f;
+
     [Header("디버그")]
     [SerializeField] private bool _enableDebugLog = true;
 
     [Header("골드")]
     [SerializeField] private GoldTest _goldTest;
+    [SerializeField] private TurnEndUI _turnEndUI;
+
+    public static event Action<GuestController> OnGuestRemoved;
 
     public GuestStates GuestStates => _guestStates;
     public float WanderNeedTickInterval => _wanderNeedTickInterval;
     public float WanderEventCheckInterval => _wanderEventCheckInterval;
     public float UseEffectTickInterval => _useEffectTickInterval;
+    public float CurrentExitChancePercent => _currentExitChancePercent;
+    public int ReuseUnlockNeedValue => _reuseUnlockNeedValue;
 
     public EGuestNeedType CurrentNeedType { get; private set; } = EGuestNeedType.None;
     public EFacilityType CurrentTargetFacilityType { get; private set; } = EFacilityType.None;
@@ -50,7 +67,6 @@ public class GuestController : MonoBehaviour
 
     public bool IsTurnEnding { get; private set; }
     public int FacilityUseCount { get; private set; }
-    public float CurrentExitChancePercent { get; private set; }
 
     public bool IsInsideFacility { get; private set; }
     public bool IsLeavingFacility { get; private set; }
@@ -66,6 +82,11 @@ public class GuestController : MonoBehaviour
 
     public bool HasEnteredGuild { get; private set; }
     public bool IsExitFlowRunning { get; private set; }
+    public bool IsRemoved { get; private set; }
+
+    //최근 성공 시설
+    public EFacilityType LastUsedFacilityType { get; private set; } = EFacilityType.None;
+    public EGuestNeedType LastUsedFacilityNeedType { get; private set; } = EGuestNeedType.None;
 
     private GuestUtilityEvaluator _utilityEvaluator;
     private GuestStateMachine _stateMachine;
@@ -76,6 +97,14 @@ public class GuestController : MonoBehaviour
     private GuestWaitState _waitState;
     private GuestUseState _useState;
     private GuestExitState _exitState;
+
+    // 성공 사용한 시설은 시설별로 잠금 유지
+    private readonly Dictionary<EFacilityType, EGuestNeedType> _reuseLockedNeedByFacility = new();
+
+    //막힘 복구
+    private bool _isStuckWatchActive;
+    private Vector3 _lastStuckCheckPosition;
+    private float _stuckTimer;
 
     private void Awake()
     {
@@ -130,10 +159,11 @@ public class GuestController : MonoBehaviour
         _useState = new GuestUseState(this);
         _exitState = new GuestExitState(this);
 
-        LoadGuestData();
-
         HasEnteredGuild = false;
         IsExitFlowRunning = false;
+        IsRemoved = false;
+
+        ResetStuckWatch();
 
         Log("[GuestController] 초기화 완료");
     }
@@ -168,20 +198,15 @@ public class GuestController : MonoBehaviour
 
     public void SetupSpawn(int visitorID)
     {
+        ResetForReuse();
+
         _visitorID = visitorID;
         LoadGuestData();
-
-        HasEnteredGuild = false;
-        IsExitFlowRunning = false;
-        IsTurnEnding = false;
-        FacilityUseCount = 0;
-        CurrentExitChancePercent = 0f;
-
-        ClearCurrentFacilityContext();
 
         if (EntryFlowHandler == null)
         {
             Debug.LogWarning("[GuestController] EntryFlowHandler가 없습니다.");
+            ReturnToPool();
             return;
         }
 
@@ -189,18 +214,52 @@ public class GuestController : MonoBehaviour
         Log($"[GuestController] 스폰 세팅 완료 | VisitorID={_visitorID}");
     }
 
+    private void ResetForReuse()
+    {
+        MovementAgent?.StopMove();
+
+        if (CurrentFacilityRuntime != null)
+        {
+            CurrentFacilityRuntime.ReleaseGuest(this);
+        }
+
+        HasEnteredGuild = false;
+        IsExitFlowRunning = false;
+        IsTurnEnding = false;
+        IsRemoved = false;
+
+        FacilityUseCount = 0;
+        _currentExitChancePercent = 0f;
+
+        LastUsedFacilityType = EFacilityType.None;
+        LastUsedFacilityNeedType = EGuestNeedType.None;
+
+        _reuseLockedNeedByFacility.Clear();
+
+        ClearCurrentFacilityContext();
+        ResetStuckWatch();
+
+        if (_stateMachine == null)
+        {
+            _stateMachine = new GuestStateMachine();
+        }
+
+        _stateMachine.ChangeState(null);
+
+        Log("[GuestController] 풀 재사용 초기화 완료");
+    }
+
     public void HandleEntryFlowCompleted()
     {
         HasEnteredGuild = true;
         ChangeToWanderState();
-
         Log("[GuestController] 길드 입장 완료 -> Wander 상태 시작");
     }
 
     public void HandleEntryFlowFailed()
     {
         Debug.LogWarning("[GuestController] 입장 연출 실패");
-        Destroy(gameObject);
+        ForceRemoveGuest();
     }
 
     public void HandleExitFlowCompleted()
@@ -212,22 +271,59 @@ public class GuestController : MonoBehaviour
     public void HandleExitFlowFailed()
     {
         IsExitFlowRunning = false;
-        CompleteExit();
     }
 
     public void EvaluateCurrentNeed()
     {
-        CurrentNeedType = _utilityEvaluator.EvaluateHighestNeed(_guestStates);
-        CurrentTargetFacilityType = _utilityEvaluator.EvaluateTargetFacilityType(CurrentNeedType);
+        CurrentNeedType = EGuestNeedType.None;
+        CurrentTargetFacilityType = EFacilityType.None;
+        CurrentTargetFacilityID = string.Empty;
+        CurrentFacilityRuntime = null;
 
-        Log($"[GuestController] Need 평가 완료 | Need={CurrentNeedType}, FacilityType={CurrentTargetFacilityType}");
+        if (_utilityEvaluator == null)
+        {
+            Debug.LogWarning("[GuestController] UtilityEvaluator가 없습니다.");
+            return;
+        }
+
+        if (FacilityRegistry.Instance == null)
+        {
+            Debug.LogWarning("[GuestController] FacilityRegistry가 없습니다.");
+            return;
+        }
+
+        bool found = _utilityEvaluator.TryGetBestAvailableFacility(
+            this,
+            FacilityRegistry.Instance,
+            out EGuestNeedType selectedNeedType,
+            out FacilityRuntime selectedFacility);
+
+        if (!found || selectedFacility == null)
+        {
+            Log("[GuestController] 사용할 수 있는 설치 시설이 없어 배회 유지");
+            return;
+        }
+
+        CurrentNeedType = selectedNeedType;
+        CurrentTargetFacilityType = selectedFacility.FacilityType;
+        CurrentTargetFacilityID = selectedFacility.FacilityID;
+        CurrentFacilityRuntime = selectedFacility;
+
+        ResetMovementAndFacilityFlags();
+
+        Log($"[GuestController] Need/시설 선택 완료 | Need={CurrentNeedType}, FacilityType={CurrentTargetFacilityType}, FacilityID={CurrentTargetFacilityID}");
     }
 
     public bool TryFindTargetFacility()
     {
-        if (CurrentTargetFacilityType == EFacilityType.None)
+        if (CurrentFacilityRuntime != null)
         {
-            Debug.LogWarning("[GuestController] 목표 시설 타입이 None입니다.");
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(CurrentTargetFacilityID))
+        {
+            Log("[GuestController] 선택된 목표 시설이 없습니다.");
             return false;
         }
 
@@ -237,15 +333,46 @@ public class GuestController : MonoBehaviour
             return false;
         }
 
-        FacilityRuntime targetFacility = FacilityRegistry.Instance.GetFirstFacilityByType(CurrentTargetFacilityType);
+        FacilityRuntime targetFacility = FacilityRegistry.Instance.GetFacility(CurrentTargetFacilityID);
 
         if (targetFacility == null)
         {
-            Log($"[GuestController] 목표 시설 Runtime 없음 | FacilityType={CurrentTargetFacilityType}");
+            Log($"[GuestController] 목표 시설 Runtime 없음 | FacilityID={CurrentTargetFacilityID}");
             return false;
         }
 
-        SetCurrentTargetFacility(targetFacility.FacilityID, targetFacility.FacilityType);
+        CurrentFacilityRuntime = targetFacility;
+        CurrentTargetFacilityType = targetFacility.FacilityType;
+        return true;
+    }
+
+    public bool CanSelectFacilityType(EFacilityType facilityType)
+    {
+        if (facilityType == EFacilityType.None)
+        {
+            return false;
+        }
+
+        // 정상 사용 시설은 시설별로 Need가 다시 기준 이상 쌓일 때까지 잠금
+        if (_reuseLockedNeedByFacility.TryGetValue(facilityType, out EGuestNeedType lockedNeedType))
+        {
+            int currentNeedValue = _guestStates.GetNeedValue(lockedNeedType);
+
+            if (currentNeedValue < _reuseUnlockNeedValue)
+            {
+                Log(
+                    $"[GuestController] 시설별 재선택 잠금 유지 | " +
+                    $"FacilityType={facilityType}, Need={lockedNeedType}, Current={currentNeedValue}, Unlock={_reuseUnlockNeedValue}");
+                return false;
+            }
+
+            _reuseLockedNeedByFacility.Remove(facilityType);
+
+            Log(
+                $"[GuestController] 시설별 재선택 잠금 해제 | " +
+                $"FacilityType={facilityType}, Need={lockedNeedType}, Current={currentNeedValue}");
+        }
+
         return true;
     }
 
@@ -279,6 +406,7 @@ public class GuestController : MonoBehaviour
         HasFinishedFacilityUse = false;
 
         ResetMovementAndFacilityFlags();
+        ResetStuckWatch();
     }
 
     public void ResetMovementAndFacilityFlags()
@@ -317,8 +445,19 @@ public class GuestController : MonoBehaviour
 
     public void ApplyWanderNeedTick()
     {
-        _guestStates.IncreaseAllNeedsByWanderTick();
-        Log($"[GuestController] 배회 Need 증가 | {_guestStates.GetDebugText()}");
+        if (_facilityEffectDatabase == null)
+        {
+            return;
+        }
+
+        FacilityEffectRow roadEffectRow = _facilityEffectDatabase.GetFirstMatchingEffectByType(EFacilityType.Road);
+
+        if (roadEffectRow == null)
+        {
+            return;
+        }
+
+        _guestStates.ApplyRoadWanderEffect(roadEffectRow);
     }
 
     public bool ShouldStartFacilitySearchNow()
@@ -329,7 +468,7 @@ public class GuestController : MonoBehaviour
             return true;
         }
 
-        bool triggered = Random.Range(0f, 100f) < _facilityUseEventChancePercent;
+        bool triggered = UnityEngine.Random.Range(0f, 100f) < _facilityUseEventChancePercent;
 
         if (triggered)
         {
@@ -341,12 +480,17 @@ public class GuestController : MonoBehaviour
 
     public bool ShouldExitFromWander()
     {
+        if (IsTurnEnding)
+        {
+            return false;
+        }
+
         if (FacilityUseCount <= 0)
         {
             return false;
         }
 
-        bool triggered = Random.Range(0f, 100f) < CurrentExitChancePercent;
+        bool triggered = UnityEngine.Random.Range(0f, 100f) < CurrentExitChancePercent;
 
         if (triggered)
         {
@@ -408,29 +552,35 @@ public class GuestController : MonoBehaviour
             _guestStates.SetNeedValue(targetNeed, 0);
         }
 
+        LastUsedFacilityType = CurrentTargetFacilityType;
+        LastUsedFacilityNeedType = targetNeed;
+
+        if (CurrentTargetFacilityType != EFacilityType.None && targetNeed != EGuestNeedType.None)
+        {
+            _reuseLockedNeedByFacility[CurrentTargetFacilityType] = targetNeed;
+        }
+
         FacilityUseCount++;
-        CurrentExitChancePercent = FacilityUseCount * _exitChanceIncreasePerUse;
+        _currentExitChancePercent = FacilityUseCount * _exitChanceIncreasePerUse;
         HasFinishedFacilityUse = true;
 
-        Log($"[GuestController] 시설 이용 종료 | FacilityID={CurrentTargetFacilityID}, ClearedNeed={targetNeed}, UseCount={FacilityUseCount}, ExitChance={CurrentExitChancePercent}%");
+        Log(
+            $"[GuestController] 시설 이용 종료 | " +
+            $"FacilityID={CurrentTargetFacilityID}, LockedFacility={CurrentTargetFacilityType}, " +
+            $"ClearedNeed={targetNeed}, UnlockNeed={_reuseUnlockNeedValue}, " +
+            $"UseCount={FacilityUseCount}, ExitChance={CurrentExitChancePercent}%");
     }
 
     public EGuestNeedType GetNeedTypeByFacilityType(EFacilityType facilityType)
     {
         switch (facilityType)
         {
-            case EFacilityType.Restaurant:
-                return EGuestNeedType.Hunger;
-            case EFacilityType.VendingMachine:
-                return EGuestNeedType.Thirst;
-            case EFacilityType.Onsen:
-                return EGuestNeedType.Fatigue;
-            case EFacilityType.Shop:
-                return EGuestNeedType.Shop;
-            case EFacilityType.TrainingGround:
-                return EGuestNeedType.Training;
-            default:
-                return EGuestNeedType.None;
+            case EFacilityType.Restaurant: return EGuestNeedType.Hunger;
+            case EFacilityType.Cafe: return EGuestNeedType.Thirst;
+            case EFacilityType.Onsen: return EGuestNeedType.Fatigue;
+            case EFacilityType.Shop: return EGuestNeedType.Shop;
+            case EFacilityType.TrainingGround: return EGuestNeedType.Training;
+            default: return EGuestNeedType.None;
         }
     }
 
@@ -448,9 +598,11 @@ public class GuestController : MonoBehaviour
         if (!requested)
         {
             SetMovementFailed(true);
+            return false;
         }
 
-        return requested;
+        StartStuckWatch();
+        return true;
     }
 
     public bool RequestRandomWanderMove()
@@ -475,7 +627,8 @@ public class GuestController : MonoBehaviour
             return false;
         }
 
-        return requested;
+        StartStuckWatch();
+        return true;
     }
 
     public void EnterFacility(FacilityRuntime facility)
@@ -498,6 +651,7 @@ public class GuestController : MonoBehaviour
         CurrentFacilityRuntime = facility;
 
         MovementAgent.StopMove();
+        ResetStuckWatch();
 
         if (facility.InteriorEntryPoint != null)
         {
@@ -589,6 +743,7 @@ public class GuestController : MonoBehaviour
         IsLeavingFacility = true;
         MovementAgent.StopMove();
         MovementAgent.MoveInsideTo(CurrentFacilityRuntime.FacilityExitPoint);
+        StartStuckWatch();
 
         Debug.Log("[GuestController] 시설 내부 출구 이동 시작");
         return true;
@@ -605,6 +760,8 @@ public class GuestController : MonoBehaviour
         {
             return;
         }
+
+        ResetStuckWatch();
 
         if (CurrentFacilityRuntime != null)
         {
@@ -623,7 +780,23 @@ public class GuestController : MonoBehaviour
                 ? _facilityEffectDatabase.GetUsageFeeByFacilityID(CurrentTargetFacilityID)
                 : 0;
 
-            _goldTest.PayMoney(gold);
+            gold += CurrentFacilityRuntime.TotalPay();
+
+            if (CurrentTargetFacilityType == EFacilityType.Shop && EventManager.Instance != null)
+            {
+                int eventGold = Mathf.RoundToInt(gold * EventManager.Instance.CurrentCycleMerchantBonus);
+                gold += eventGold;
+            }
+
+            if (EventManager.Instance != null)
+            {
+                int festivalBonusGold = Mathf.RoundToInt(gold * EventManager.Instance.CurrentCycleFestivalBonus);
+                gold += festivalBonusGold;
+            }
+
+            GoldTest.Instance.PayMoney(gold);
+            _turnEndUI.AddIncome(gold);
+
             Log($"[GuestController] 골드 지급 완료 | FacilityID={CurrentTargetFacilityID}, Gold={gold}");
         }
 
@@ -643,7 +816,13 @@ public class GuestController : MonoBehaviour
 
     public void NotifyTurnEnded()
     {
+        if (IsRemoved)
+        {
+            return;
+        }
+
         IsTurnEnding = true;
+        Log("[GuestController] 턴 종료 알림 수신");
 
         if (!IsCurrentStateUse())
         {
@@ -656,43 +835,74 @@ public class GuestController : MonoBehaviour
         return _stateMachine != null && _stateMachine.CurrentState == _useState;
     }
 
+    public void ForceRemoveGuest()
+    {
+        if (IsRemoved)
+        {
+            return;
+        }
+
+        Log("[GuestController] 강제 제거 처리");
+        CleanupBeforeRemove();
+        NotifyRemoved();
+        ReturnToPool();
+    }
+
     public void CompleteExit()
     {
-        Destroy(gameObject);
+        if (IsRemoved)
+        {
+            return;
+        }
+
+        CleanupBeforeRemove();
+        NotifyRemoved();
+        ReturnToPool();
     }
 
     public void ChangeToWanderState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_wanderState);
     }
 
     public void ChangeToDecideState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_decideState);
     }
 
     public void ChangeToMoveState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_moveState);
     }
 
     public void ChangeToWaitState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_waitState);
     }
 
     public void ChangeToUseState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_useState);
     }
 
     public void ChangeToExitState()
     {
+        ResetStuckWatch();
         _stateMachine.ChangeState(_exitState);
     }
 
     public void StartGuildExitFlow()
     {
+        if (IsRemoved)
+        {
+            return;
+        }
+
         if (IsExitFlowRunning)
         {
             return;
@@ -703,6 +913,7 @@ public class GuestController : MonoBehaviour
             CurrentFacilityRuntime.ReleaseGuest(this);
         }
 
+        ResetStuckWatch();
         IsExitFlowRunning = true;
 
         if (ExitFlowHandler != null)
@@ -719,11 +930,101 @@ public class GuestController : MonoBehaviour
         SetMovementFailed(true);
     }
 
+    private void CleanupBeforeRemove()
+    {
+        MovementAgent?.StopMove();
+
+        if (CurrentFacilityRuntime != null)
+        {
+            CurrentFacilityRuntime.ReleaseGuest(this);
+        }
+
+        IsExitFlowRunning = false;
+        HasEnteredGuild = false;
+
+        ClearCurrentFacilityContext();
+        ResetStuckWatch();
+
+        if (_stateMachine != null)
+        {
+            _stateMachine.ChangeState(null);
+        }
+    }
+
+    private void NotifyRemoved()
+    {
+        IsRemoved = true;
+        OnGuestRemoved?.Invoke(this);
+    }
+
+    private void ReturnToPool()
+    {
+        if (GuestPoolManager.Instance == null)
+        {
+            Debug.LogWarning("[GuestController] GuestPoolManager.Instance가 없어 비활성화만 수행합니다.");
+            gameObject.SetActive(false);
+            return;
+        }
+
+        GuestPoolManager.Instance.ReturnGuest(gameObject);
+    }
+
     private void Log(string message)
     {
         if (_enableDebugLog)
         {
             Debug.Log(message);
         }
+    }
+
+    public void StartStuckWatch()
+    {
+        _isStuckWatchActive = true;
+        _stuckTimer = 0f;
+        _lastStuckCheckPosition = transform.position;
+    }
+
+    public void ResetStuckWatch()
+    {
+        _isStuckWatchActive = false;
+        _stuckTimer = 0f;
+        _lastStuckCheckPosition = transform.position;
+    }
+
+    public bool UpdateStuckWatch()
+    {
+        if (!_isStuckWatchActive)
+        {
+            return false;
+        }
+
+        float movedDistance = Vector3.Distance(transform.position, _lastStuckCheckPosition);
+
+        if (movedDistance > _stuckCheckMoveThreshold)
+        {
+            _stuckTimer = 0f;
+            _lastStuckCheckPosition = transform.position;
+            return false;
+        }
+
+        _stuckTimer += Time.deltaTime;
+
+        if (_stuckTimer < _stuckRecoverTime)
+        {
+            return false;
+        }
+
+        Log("[GuestController] 막힘 감지: 3초 이상 제자리 정지 -> 배회 상태로 복귀");
+
+        MovementAgent.StopMove();
+
+        if (CurrentFacilityRuntime != null)
+        {
+            CurrentFacilityRuntime.ReleaseGuest(this);
+        }
+
+        ClearCurrentFacilityContext();
+        ResetStuckWatch();
+        return true;
     }
 }

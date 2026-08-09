@@ -155,6 +155,1165 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 5086423950185988184
+  - m_Id: 1339480467554304
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1339782910427136
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1905227711365120
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1905227753308160
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2150883545825280
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2150883596156928
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2192579499376640
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2192579537125376
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2257981403283456
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2257981453615104
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2372975147073536
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2372975184822272
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2407373275906048
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2407373317849088
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2442965602779136
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2442965640527872
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2455453597679616
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2455453635428352
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588479283511296
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2588479321260032
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2631630366949376
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2631630400503808
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2655003608334336
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2655003646083072
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2699232812326912
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2699232854269952
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2723337880190976
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2723337926328320
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2686671241531392
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2686671270891520
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2688588541775872
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2688588566941696
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2901399758422016
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2901399800365056
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2886950695620608
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2886950716592128
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2915688510513152
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2915688586010624
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2920856157405184
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2920856203542528
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852444119040
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852444119041
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852444119042
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852444119043
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852444119044
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852452507648
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852452507649
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852452507650
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2924852452507651
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2925046908829696
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2925046908829697
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583677964288
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583719907328
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583719907329
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583719907330
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101632
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101633
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101634
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101635
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101636
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583724101637
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583728295936
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583728295937
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2941583728295938
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961614986465280
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877312
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877313
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877314
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877315
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877316
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877317
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877318
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615124877319
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615129071616
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615129071617
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615129071618
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2961615129071619
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532506542080
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532552679424
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532552679425
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532552679426
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873728
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873729
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873730
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873731
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873732
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873733
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873734
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873735
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2988532556873736
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907472699392
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865216
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865217
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865218
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865219
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865220
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907497865221
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059520
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059521
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059522
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059523
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059524
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2997907502059525
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517934104576
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241920
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241921
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241922
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241923
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241924
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241925
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241926
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517980241927
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517984436224
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517984436225
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517984436226
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144517984436227
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827284996096
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744832
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744833
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744834
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744835
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744836
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744837
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744838
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744839
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744840
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744841
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744842
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3144827322744843
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433178251264
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433224388608
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433224388609
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433224388610
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433224388611
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582912
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582913
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582914
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582915
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582916
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582917
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433228582918
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3155433232777216
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558078734336
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900160
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900161
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900162
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900163
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900164
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900165
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900166
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900167
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900168
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900169
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900170
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3242558103900171
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441534132224
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441580269568
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441580269569
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441580269570
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441580269571
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463872
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463873
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463874
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463875
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463876
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463877
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463878
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3241441584463879
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249632968704
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249679106048
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249679106049
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249679106050
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300352
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300353
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300354
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300355
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300356
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300357
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300358
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300359
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3327249683300360
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022739001344
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022776750080
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944384
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944385
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944386
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944387
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944388
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944389
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944390
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944391
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944392
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944393
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3330022780944394
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336056966725632
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057004474368
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057004474369
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057004474370
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668672
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668673
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668674
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668675
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668676
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668677
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668678
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668679
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3336057008668680
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268696956928
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268734705664
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268734705665
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094272
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094273
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094274
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094275
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094276
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094277
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094278
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094279
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094280
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337268743094281
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803936284672
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803986616320
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810624
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810625
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810626
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810627
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810628
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810629
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810630
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810631
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810632
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810633
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3337803990810634
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728004370432
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728067284992
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728067284993
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728067284994
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728067284995
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728067284996
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479296
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479297
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479298
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479299
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479300
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479301
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3338728071479302
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700590837760
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700636975104
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700636975105
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700636975106
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700636975107
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169408
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169409
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169410
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169411
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169412
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169413
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169414
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3343700641169415
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778943967232
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778981715968
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778981715969
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910272
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910273
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910274
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910275
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910276
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910277
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910278
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910279
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910280
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3345778985910281
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990759649280
+    m_Localized: Cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203712
+    m_Localized: Are you sure you want to demolish this building?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203713
+    m_Localized: This action cannot be undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203714
+    m_Localized: Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203715
+    m_Localized: Lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203716
+    m_Localized: Locker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203717
+    m_Localized: Stool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990793203718
+    m_Localized: Cashier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990797398016
+    m_Localized: Display Stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990797398017
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990797398018
+    m_Localized: Haybale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990797398019
+    m_Localized: Coffee Machine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3349990797398020
+    m_Localized: Flowervase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3351454085206016
+    m_Localized: Weekly Summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3351454085206017
+    m_Localized: 'Visitors This Turn: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 5086423950185988184
+  - m_Id: 3351454089400320
+    m_Localized: 'Revenue This Turn: {0} Gold'
+    m_Metadata:
+      m_Items:
+      - rid: 5086423950185988184
+  - m_Id: 3351454089400321
+    m_Localized: 'Total Revenue: {0} Gold'
+    m_Metadata:
+      m_Items:
+      - rid: 5086423950185988184
   references:
     version: 2
     RefIds:
@@ -167,3 +1326,6 @@ MonoBehaviour:
         - id: 619016124350464
         - id: 619018020175872
         - id: 619020557729792
+        - id: 3351454085206017
+        - id: 3351454089400320
+        - id: 3351454089400321

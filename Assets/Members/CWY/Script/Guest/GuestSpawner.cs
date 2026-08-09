@@ -4,9 +4,9 @@ using UnityEngine;
 public class GuestSpawner : MonoBehaviour
 {
     [Header("참조")]
-    [SerializeField] private GameObject _guestPrefab;
     [SerializeField] private GameTime _gameTime;
     [SerializeField] private GuestDataDatabaseSO _guestDataDatabase;
+    [SerializeField] private TurnGuestExitManager _turnGuestExitManager;
 
     [Header("입장 가능 시간")]
     [SerializeField] private float _spawnOpenDuration = 60f;
@@ -31,6 +31,7 @@ public class GuestSpawner : MonoBehaviour
     private readonly List<float> _spawnTimes = new List<float>();
     private int _nextSpawnIndex;
 
+    [SerializeField] private TurnEndUI _turnEndUI;
     private void Awake()
     {
         if (_gameTime == null)
@@ -61,27 +62,33 @@ public class GuestSpawner : MonoBehaviour
             _wasTurnInitialized = true;
             _wasSpawnWindowOpen = isSpawnWindowOpen;
 
+            if (_turnGuestExitManager != null)
+            {
+                _turnGuestExitManager.ResetTurnState();
+            }
+
             if (isSpawnWindowOpen)
             {
                 StartSpawnPlanForCurrentWeek();
             }
 
-           
             return;
         }
 
         if (!_wasSpawnWindowOpen && isSpawnWindowOpen)
         {
+            if (_turnGuestExitManager != null)
+            {
+                _turnGuestExitManager.ResetTurnState();
+            }
+
             StartSpawnPlanForCurrentWeek();
-            
         }
 
         if (_wasSpawnWindowOpen && !isSpawnWindowOpen)
         {
             ClearSpawnPlan();
-           
         }
-
 
         if (isSpawnWindowOpen)
         {
@@ -106,15 +113,15 @@ public class GuestSpawner : MonoBehaviour
             return;
         }
 
-        if (_guestPrefab == null)
-        {
-            Debug.LogWarning("[GuestSpawner] Guest Prefab이 비어 있습니다.");
-            return;
-        }
-
         if (_guestDataDatabase == null)
         {
             Debug.LogWarning("[GuestSpawner] GuestDataDatabaseSO가 비어 있습니다.");
+            return;
+        }
+
+        if (GuestPoolManager.Instance == null)
+        {
+            Debug.LogWarning("[GuestSpawner] GuestPoolManager.Instance가 없습니다.");
             return;
         }
 
@@ -192,8 +199,6 @@ public class GuestSpawner : MonoBehaviour
 
     private void ProcessReservedSpawns(float currentTurnTime)
     {
-        Log($"[GuestSpawner] ProcessReservedSpawns 진입 | TurnTime={currentTurnTime:F2}");
-
         while (_nextSpawnIndex < _spawnTimes.Count &&
                currentTurnTime >= _spawnTimes[_nextSpawnIndex] &&
                currentTurnTime < _spawnOpenDuration)
@@ -212,9 +217,9 @@ public class GuestSpawner : MonoBehaviour
 
     public GameObject SpawnGuest()
     {
-        if (_guestPrefab == null)
+        if (GuestPoolManager.Instance == null)
         {
-            Debug.LogWarning("[GuestSpawner] Guest Prefab이 비어 있어 스폰할 수 없습니다.");
+            Debug.LogWarning("[GuestSpawner] GuestPoolManager.Instance가 없어 스폰할 수 없습니다.");
             return null;
         }
 
@@ -226,17 +231,33 @@ public class GuestSpawner : MonoBehaviour
             return null;
         }
 
-        GameObject guestObject = Instantiate(_guestPrefab, transform.position, Quaternion.identity);
+        GameObject guestObject = GuestPoolManager.Instance.GetGuest(transform.position, Quaternion.identity);
+
+        if (guestObject == null)
+        {
+            Debug.LogWarning("[GuestSpawner] 풀에서 Guest를 가져오지 못했습니다.");
+            return null;
+        }
+
         GuestController guestController = guestObject.GetComponent<GuestController>();
 
         if (guestController == null)
         {
-            Debug.LogWarning("[GuestSpawner] 생성된 오브젝트에 GuestController가 없습니다.");
-            Destroy(guestObject);
+            Debug.LogWarning("[GuestSpawner] 풀에서 꺼낸 오브젝트에 GuestController가 없습니다.");
+            GuestPoolManager.Instance.ReturnGuest(guestObject);
             return null;
         }
 
         guestController.SetupSpawn(visitorID);
+        //추가
+        _turnEndUI.AddVisitor();
+
+        if (_turnGuestExitManager != null)
+        {
+            _turnGuestExitManager.RegisterGuest(guestController);
+        }
+
+        Log($"[GuestSpawner] 풀 스폰 완료 | VisitorID={visitorID}, Name={guestObject.name}");
         return guestObject;
     }
 
@@ -263,7 +284,7 @@ public class GuestSpawner : MonoBehaviour
         int cBonus = EventManager.Instance != null ? EventManager.Instance.CurrentCycleAdventurerCBonusWeight : 0;
         int bBonus = EventManager.Instance != null ? EventManager.Instance.CurrentCycleAdventurerBBonusWeight : 0;
         int aBonus = EventManager.Instance != null ? EventManager.Instance.CurrentCycleAdventurerABonusWeight : 0;
-
+        int aHightierBouns = EventManager.Instance != null ? EventManager.Instance.CurrentHighTierAdventurerABounsWeight : 0;
         int totalWeight = 0;
         List<int> finalWeights = new List<int>(rows.Count);
 
@@ -279,9 +300,7 @@ public class GuestSpawner : MonoBehaviour
 
             int finalWeight = Mathf.Max(0, row.SpawnWeight);
 
-            if (TryApplyAdventurerGradeBonus(row, ref finalWeight, cBonus, bBonus, aBonus))
-            {
-            }
+            TryApplyAdventurerGradeBonus(row, ref finalWeight, cBonus, bBonus, aBonus, aHightierBouns);
 
             finalWeights.Add(finalWeight);
             totalWeight += finalWeight;
@@ -323,7 +342,8 @@ public class GuestSpawner : MonoBehaviour
         ref int finalWeight,
         int cBonus,
         int bBonus,
-        int aBonus)
+        int aBonus,
+        int aHightierBouns)
     {
         bool applied = false;
 
@@ -345,7 +365,14 @@ public class GuestSpawner : MonoBehaviour
                 break;
 
             case "A":
-                finalWeight += aBonus;
+                if(aHightierBouns > 0)
+                {
+                    finalWeight += aHightierBouns;
+                }
+                else
+                {
+                    finalWeight += aBonus;
+                }
                 applied = true;
                 break;
         }

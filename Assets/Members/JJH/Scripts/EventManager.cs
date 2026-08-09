@@ -13,12 +13,16 @@ public class EventManager : MonoBehaviour
 
     public bool IsLoading { get; private set; }
 
+    public bool IsTutorial = false;
+    
     [Header("이벤트 캔버스")]
     [SerializeField] private Transform _eventContentParent;
+    [Header("코루틴 실행 전 조작 방지 이미지")]
+    [SerializeField] private Transform _dontTouchImage;
 
     [Header("스폰 이벤트 수치")]
     [SerializeField] private int _increaseVisitorBaseAmount = 3;
-    [SerializeField] private int _increaseVisitorWeeklyAmount = 5;
+    //[SerializeField] private int _increaseVisitorWeeklyAmount = 5;
 
     [Header("모험가 증가 주간(C, B, A)")]
     [SerializeField] private int _weeklyAdventurerCBonusWeight = 15;
@@ -28,11 +32,21 @@ public class EventManager : MonoBehaviour
     [Header("고등급 모험가 증가(A)")]
     [SerializeField] private int _highTierAdventurerABonusWeight = 20;
 
+    [Header("3주차 상인 버프 : 상점 이용시 추가 골드 획득")]
+    [SerializeField, Range(0,3f)] private float _merchantBUFF = 0.3f;
+
+    [Header("21주차 축체 이벤트 : 모든 시설 매출 상승")]
+    [SerializeField, Range(0,3f)] private float _festivalBUFF = 0.2f;
+
+
     // 이번 주차에 적용되는 보정값
-    public int CurrentCycleVisitorBonus { get; private set; }
-    public int CurrentCycleAdventurerCBonusWeight { get; private set; }
-    public int CurrentCycleAdventurerBBonusWeight { get; private set; }
-    public int CurrentCycleAdventurerABonusWeight { get; private set; }
+    public int CurrentCycleVisitorBonus { get; private set;}
+    public int CurrentCycleAdventurerCBonusWeight { get; private set;}
+    public int CurrentCycleAdventurerBBonusWeight { get; private set;}
+    public int CurrentCycleAdventurerABonusWeight { get; private set;}
+    public int CurrentHighTierAdventurerABounsWeight { get; private set; }
+    public float CurrentCycleMerchantBonus { get; private set;}
+    public float CurrentCycleFestivalBonus { get; private set;}
 
     private void Awake()
     {
@@ -45,12 +59,20 @@ public class EventManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        RegisterActionHandlers();
+        _dontTouchImage.gameObject.SetActive(true);
+        RegisterActionHandlers();  // 실행 가능한 액션 미리 등록
     }
 
     private void Start()
     {
-        StartCoroutine(GetComponent<EventDataLoader>().LoadEvents(OnEventsLoaded));
+        var locLoader = GetComponent<LocalizationDataLoader>();
+        var eventLoader = GetComponent<EventDataLoader>();
+        
+        locLoader.UpdateLocalization(() => {
+            Debug.Log("[EventManager] 로컬라이제이션 로드 완료 -> 이벤트 데이터 로드 시작");
+            
+            StartCoroutine(eventLoader.LoadEvents(OnEventsLoaded));
+        });
     }
 
     private void OnEventsLoaded(List<EventData> events)
@@ -67,6 +89,7 @@ public class EventManager : MonoBehaviour
         {
             if (!IsLoading)
             {
+                IsTutorial = true;
                 EventsCanvasActive("TUTORIAL");
             }
 
@@ -95,6 +118,7 @@ public class EventManager : MonoBehaviour
                 EventsCanvasActive("ENABLE_MERCHANT_BUFF");
             }
 
+            CurrentCycleMerchantBonus += _merchantBUFF;
             Debug.Log("[EventManager] 상인 버프 이벤트 실행");
         };
 
@@ -105,14 +129,12 @@ public class EventManager : MonoBehaviour
                 EventsCanvasActive("INCREASE_VISITOR_WEEKLY");
             }
 
-            CurrentCycleVisitorBonus += _increaseVisitorWeeklyAmount;
             CurrentCycleAdventurerCBonusWeight += _weeklyAdventurerCBonusWeight;
             CurrentCycleAdventurerBBonusWeight += _weeklyAdventurerBBonusWeight;
             CurrentCycleAdventurerABonusWeight += _weeklyAdventurerABonusWeight;
 
             Debug.Log(
                 $"[EventManager] 모험가 증가 주간 적용 | " +
-                $"Visitor+={_increaseVisitorWeeklyAmount}, " +
                 $"C+={_weeklyAdventurerCBonusWeight}, " +
                 $"B+={_weeklyAdventurerBBonusWeight}, " +
                 $"A+={_weeklyAdventurerABonusWeight}");
@@ -135,6 +157,8 @@ public class EventManager : MonoBehaviour
                 EventsCanvasActive("REPUTATION_BONUS_EVENT");
             }
 
+            CurrentCycleFestivalBonus += _festivalBUFF;
+
             Debug.Log("[EventManager] 축제 이벤트 실행");
         };
 
@@ -155,13 +179,13 @@ public class EventManager : MonoBehaviour
                 EventsCanvasActive("HIGH_TIER_VISITOR_RATE_UP");
             }
 
-            CurrentCycleAdventurerABonusWeight += _highTierAdventurerABonusWeight;
+            CurrentHighTierAdventurerABounsWeight += _highTierAdventurerABonusWeight;
 
             Debug.Log(
                 $"[EventManager] 고등급 모험가 증가 이벤트 실행 완료 | " +
                 $"Action=HIGH_TIER_VISITOR_RATE_UP, " +
                 $"A+={_highTierAdventurerABonusWeight}, " +
-                $"CurrentCycleAdventurerABonusWeight={CurrentCycleAdventurerABonusWeight}");
+                $"CurrentCycleAdventurerABonusWeight={CurrentHighTierAdventurerABounsWeight}");
         };
 
         _actionHandlers["HERO_VISIT_TRIGGER"] = () =>
@@ -173,6 +197,103 @@ public class EventManager : MonoBehaviour
 
             Debug.Log("[EventManager] 영웅 방문 이벤트 실행");
         };
+        
+        _actionHandlers["GOLD_2000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_2000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_3000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_3000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_4000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_4000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_6000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_6000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_8000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_8000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_9000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_9000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_10000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_10000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_12000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_12000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_14000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_14000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_16000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_16000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_18000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_18000_BuildingUnlock");
+            }
+        };
+        
+        _actionHandlers["GOLD_20000_BuildingUnlock"] = () =>
+        {
+            if (!IsLoading)
+            {
+                EventsCanvasActive("GOLD_20000_BuildingUnlock");
+            }
+        };
+
     }
 
     // 조건 체크 - 주차 변경 시 호출
@@ -183,6 +304,9 @@ public class EventManager : MonoBehaviour
         CurrentCycleAdventurerCBonusWeight = 0;
         CurrentCycleAdventurerBBonusWeight = 0;
         CurrentCycleAdventurerABonusWeight = 0;
+        CurrentHighTierAdventurerABounsWeight = 0;
+        CurrentCycleMerchantBonus = 0;
+        CurrentCycleFestivalBonus = 0;
 
 
         foreach (var eventData in _eventDataList)
@@ -288,6 +412,9 @@ public class EventManager : MonoBehaviour
         {
             CheckWeekEvents(0);
         }
+        
+        _dontTouchImage.gameObject.SetActive(false);
+        
     }
 
     private void EventsCanvasActive(string eventName)
@@ -317,6 +444,19 @@ public class EventManager : MonoBehaviour
 
         eventObj.gameObject.SetActive(true);
 
+
+        var conv = eventObj.GetComponent<EventUI>();
+        if (conv != null)
+        {
+            conv.StartConversation();
+
+            // 투명 '다음' 버튼 연결 (스크립트 내 OnClickNext 호출)
+            // 이 버튼은 인스펙터에서 미리 연결해두거나 여기서 찾아서 등록합니다.
+        }
+        
+        Time.timeScale = 0f;
+
+        // 마지막 확인 버튼(Enter) 로직
         Button enterBtn = eventObj.Find("Enter")?.GetComponent<Button>();
         if (enterBtn != null)
         {
@@ -324,6 +464,10 @@ public class EventManager : MonoBehaviour
             enterBtn.onClick.AddListener(() =>
             {
                 eventObj.gameObject.SetActive(false);
+                CameraController cam = FindFirstObjectByType<CameraController>();
+                cam.IsCrapting = false;
+                if (IsTutorial) IsTutorial = false;
+                Time.timeScale = 1f;
             });
         }
     }

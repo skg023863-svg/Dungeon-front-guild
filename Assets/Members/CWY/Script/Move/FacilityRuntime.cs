@@ -39,6 +39,14 @@ public class FacilityRuntime : MonoBehaviour
     private readonly Dictionary<GuestController, Transform> _guestAssignedSlots = new Dictionary<GuestController, Transform>();
     private readonly Queue<GuestController> _waitQueue = new Queue<GuestController>();
 
+    public int FurnitureGold = 0;
+
+    public int TotalPay()
+    {
+        return FurnitureGold;
+    }
+    
+    
     public string FacilityID => _facilityID;
     public EFacilityType FacilityType => _facilityType;
 
@@ -477,11 +485,6 @@ public class FacilityRuntime : MonoBehaviour
             emptySlot = GetEmptyUseSlot();
         }
     }
-
-    // ------------------------------
-    // 기존 테스트용 가격 조작 코드
-    // 최종 구조에서는 SO 기준으로만 사용하므로 주석 처리
-    // ------------------------------
 
     /*
     public int Gold;

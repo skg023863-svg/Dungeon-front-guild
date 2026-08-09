@@ -50,10 +50,25 @@ public class InBuildingData : MonoBehaviour
     private List<Transform> _usePivotsTransformsList = new List<Transform>();
     public event Action<List<Transform>> OnUsePivotsChanged;
 
+    [Header("가구 정보")]
+    [SerializeField] private FurnitureData _capacityFurnitureData; // 수용성 가구 데이터
+    [SerializeField] private FurnitureData _feeFurnitureData;      // 수익성 가구 데이터
+    [SerializeField] private int _currentFurnitureCount = 0;
+    [SerializeField] private int _maxFurnitureCount = 3;
+    
     [Header("수용형 가구 개수 최대치")]
     [SerializeField] private int _maxCapacityFurnitureCount = 3;
-    [SerializeField] private int _currentCapacityFurnitureCount = 0;
+    public int _currentCapacityFurnitureCount = 0;
+    
+    [Header("수익형 가구 개수")]
+    public int _currentFeeFurnitureCount = 0;
+    
+    public FurnitureData CapacityFurnitureData => _capacityFurnitureData;
+    public FurnitureData FeeFurnitureData => _feeFurnitureData;
+    public int MaxCapacityFurnitureCount => _maxCapacityFurnitureCount;
     public int currentCapacityFurnitureCount => _currentCapacityFurnitureCount;
+    public int MaxFurnitureCount => _maxFurnitureCount;
+    public int CurrentFurnitureCount => _currentFurnitureCount;
 
     private void Awake()
     {
@@ -69,6 +84,7 @@ public class InBuildingData : MonoBehaviour
 
     private void Start()
     {
+        InitFurnitureData();
         _returnButton.onClick.AddListener(ReturnButton);
         _cameraController = FindFirstObjectByType<CameraController>();
         InBuildingWhiteTilesCreate();
@@ -76,20 +92,6 @@ public class InBuildingData : MonoBehaviour
         UpdateUseVisual();
         OnUsePivotsChanged?.Invoke(GetUsePivots());
     }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.A))
-        {
-            IncreaseUsePivots();
-        }
-
-        if (Input.GetKeyDown(KeyCode.S))
-        {
-            DecreaseUsePivots();
-        }
-    }
-
     // 현재 늘어난 이용 공간을 시각적으로 보여주는 메서드
     public void UpdateUseVisual()
     {
@@ -107,8 +109,7 @@ public class InBuildingData : MonoBehaviour
         {
             return;
         }
-
-        _currentUseCount++;
+        _currentUseCount += _capacityFurnitureData.interiorCapacityGrowth;
         UpdateUseVisual();
 
         OnUsePivotsChanged?.Invoke(GetUsePivots());
@@ -122,7 +123,7 @@ public class InBuildingData : MonoBehaviour
             return;
         }
 
-        _currentUseCount--;
+        _currentUseCount -= _capacityFurnitureData.interiorCapacityGrowth;
         UpdateUseVisual();
 
         OnUsePivotsChanged?.Invoke(GetUsePivots());
@@ -153,8 +154,16 @@ public class InBuildingData : MonoBehaviour
             return false;
         }
 
+        if (_currentFurnitureCount >= _maxFurnitureCount)
+        {
+            _currentFurnitureCount = _maxFurnitureCount;
+            return false;
+        }
+
         _currentCapacityFurnitureCount++;
+        _currentFurnitureCount++;
         IncreaseUsePivots();
+        GoldTest.Instance.PlayerUseMoney(_capacityFurnitureData.interiorPrice);
         Debug.Log($"수용형 가구 설치 개수 : {_currentCapacityFurnitureCount}");
         return true;
     }
@@ -163,35 +172,95 @@ public class InBuildingData : MonoBehaviour
     public void RemoveCapacityFurniture()
     {
         _currentCapacityFurnitureCount--;
+        _currentFurnitureCount--;
 
         if (_currentCapacityFurnitureCount <= 0)
         {
             _currentCapacityFurnitureCount = 0;
         }
 
+        if (_currentFurnitureCount <= 0)
+        {
+            _currentFurnitureCount = 0;
+        }
+        
         DecreaseUsePivots();
         Debug.Log($"수용형 가구 설치 개수 : {_currentCapacityFurnitureCount}");
     }
 
-
-    // 비활성 예정
+    
     public void TryAssignProfitableFurniture()
     {
-        Debug.Log("[InBuildingData] 수익형 가구 가격 증가 테스트 기능은 현재 사용하지 않습니다.");
+        if (_currentFeeFurnitureCount > _maxFurnitureCount)
+        {
+            _currentFeeFurnitureCount = _maxFurnitureCount;
+            return;
+        }
 
-        /*
-        _facilityRuntime.UpgradePrice(30);
-        */
+        if (_currentFurnitureCount > _maxFurnitureCount)
+        {
+            _currentFurnitureCount = _maxFurnitureCount;
+            return;
+        }
+        
+        _currentFeeFurnitureCount++;
+        _currentFurnitureCount++;
+        
+        
+        int totalPay = _feeFurnitureData.interiorFeeGrowth * _currentFeeFurnitureCount;
+        _facilityRuntime.FurnitureGold = totalPay;
+        
+        GoldTest.Instance.PlayerUseMoney(_feeFurnitureData.interiorPrice);
+        
+        Debug.Log($"수익형 가구 개수 {_currentFeeFurnitureCount}, 수익 증가값 : {_feeFurnitureData.interiorFeeGrowth} 총 수익 증가 값 : {totalPay}" );
     }
-
-    //비활성 예정
+    
     public void RemoveProfitableFurniture()
     {
-        Debug.Log("[InBuildingData] 수익형 가구 가격 감소 테스트 기능은 현재 사용하지 않습니다.");
+        if (_currentFeeFurnitureCount < 0)
+        {
+            _currentFeeFurnitureCount = 0;
+            return;
+        }
 
-        /*
-        _facilityRuntime.DownGradePrice(30);
-        */
+        if (_currentFurnitureCount < 0)
+        {
+            _currentFurnitureCount = 0;
+            return;
+        }
+        
+        _currentFeeFurnitureCount--;
+        _currentFurnitureCount--;
+        
+        int totalPay = _feeFurnitureData.interiorFeeGrowth * _currentFeeFurnitureCount;
+        _facilityRuntime.FurnitureGold = totalPay;
+        
+        Debug.Log($"수익형 가구 개수 {_currentFeeFurnitureCount}, 수익 증가값 : {_feeFurnitureData.interiorFeeGrowth} 총 수익 증가 값 : {totalPay}" );
+        
+    }
+    
+    
+    //FurnitureSheetManager로부터 가구들의 정보를 받아오는 메서드 
+    public void InitFurnitureData()
+    {
+        // _facilityRuntime.FacilityID로 대조해서 그에 맞는 가구 정보를 List를 가져옴 
+        List<FurnitureData> furnitureDatas =
+            FurnitureSheetManager.Instance.GetFurnitureByFacility(_facilityRuntime.FacilityID);
+
+        // BuildType으로 비교하여 가져온 List에서 가져온 데이터를 _capacityFurnitureData, _feeFurnitureData에 대입
+        foreach (var data in furnitureDatas)
+        {
+            switch (data.interiorType)
+            {
+                case BuildType.CapacityFurniture:
+                    _capacityFurnitureData = data;
+                    break;
+                case BuildType.FeeFurniture:
+                    _feeFurnitureData = data;
+                    break;
+            }
+            Debug.Log($"[InBuildingData] 이 가구의 이름은 {data.interiorNameKo} 타입은 {data.interiorType}");
+        }
     }
 
     public void BuildingEntered()
@@ -210,16 +279,24 @@ public class InBuildingData : MonoBehaviour
         {
             return;
         }
-
+        
+        if (GoldTest.Instance._testGold < FacilityRuntime.UpgradeCost)
+        {
+            Debug.Log($"골드 부족 업그레이드 불가능");
+            return;
+        }
+        
         if (currentLevel == 1)
         {
             _UpgradeExpandArea.SetActive(true);
+            _maxFurnitureCount = 6;
 
             for (int i = 0; i < _upgradeWhiteAreaPivots.Count; i++)
             {
                 _whiteAreaPivots.Add(_upgradeWhiteAreaPivots[i]);
             }
-
+            
+            GoldTest.Instance.PlayerUseMoney(FacilityRuntime.UpgradeCost);
             InBuildingWhiteTilesCreate();
 
             // 일반 시설 -> 고급 시설 ID로 변경
@@ -239,7 +316,35 @@ public class InBuildingData : MonoBehaviour
             }
         }
 
+        if (currentLevel == 2)
+        {
+            if (GoldTest.Instance._testGold < FacilityRuntime.UpgradeCost)
+            {
+                Debug.Log($"골드 부족 업그레이드 불가능");
+                return;
+            }
+            
+            GoldTest.Instance.PlayerUseMoney(FacilityRuntime.UpgradeCost);
+            
+            if (_facilityRuntime != null)
+            {
+                string upgradedFacilityID = GetUpgradedFacilityID(_facilityRuntime.FacilityID);
+
+                if (string.IsNullOrWhiteSpace(upgradedFacilityID) == false)
+                {
+                    _facilityRuntime.InitializeFacility(upgradedFacilityID);
+                    Debug.Log($"[InBuildingData] 시설 업그레이드 완료 | OldID={_facilityRuntime.FacilityID}, NewID={upgradedFacilityID}");
+                }
+                else
+                {
+                    Debug.LogWarning("[InBuildingData] 업그레이드 대상 FacilityID를 만들지 못했습니다.");
+                }
+            }
+            Debug.Log($"이용 요금 증가 {_facilityRuntime.UsageFee}");
+        }
+
         currentLevel++;
+        
     }
 
     private string GetUpgradedFacilityID(string currentFacilityID)
@@ -309,6 +414,8 @@ public class InBuildingData : MonoBehaviour
 
     public void ReturnButton()
     {
+        if (UIManager.Instance.OpenMenu == true) return;
+
         _cameraController.ReturnToWorld();
         _canvas.gameObject.SetActive(false);
 
@@ -319,9 +426,13 @@ public class InBuildingData : MonoBehaviour
 
         UIManager.Instance._buildButton.SetActive(true);
         GridBuildingSystem.Instance.SetCurrentInBuilding(null);
+
+        UIManager.Instance.OpenMenu = false;
+        UIManager.Instance._topUIPanel.SetActive(true);
+        Time.timeScale = 1f;
     }
 
-    private void InBuildingWhiteTilesCreate()
+    public void InBuildingWhiteTilesCreate()
     {
         if (GridBuildingSystem.Instance.MainTilemap == null)
         {
@@ -357,29 +468,63 @@ public class InBuildingData : MonoBehaviour
     {
         currentLevel = level;
 
-        if (currentLevel == 2)
+        if (currentLevel >= 2)
         {
             _UpgradeExpandArea.SetActive(true);
+            _maxFurnitureCount = 6;
+
+            for (int i = 0; i < _upgradeWhiteAreaPivots.Count; i++)
+            {
+                _whiteAreaPivots.Add(_upgradeWhiteAreaPivots[i]);
+            }
+            
+            if (_facilityRuntime != null)
+            {
+                string upgradedFacilityID = GetUpgradedFacilityID(_facilityRuntime.FacilityID);
+
+                if (string.IsNullOrWhiteSpace(upgradedFacilityID) == false)
+                {
+                    _facilityRuntime.InitializeFacility(upgradedFacilityID);
+                    Debug.Log($"[InBuildingData] 시설 업그레이드 완료 | OldID={_facilityRuntime.FacilityID}, NewID={upgradedFacilityID}");
+                }
+                else
+                {
+                    Debug.LogWarning("[InBuildingData] 업그레이드 대상 FacilityID를 만들지 못했습니다.");
+                }
+            }
+        }
+        if (currentLevel >= 3)
+        {
+            if (_facilityRuntime != null)
+            {
+                string upgradedFacilityID = GetUpgradedFacilityID(_facilityRuntime.FacilityID);
+
+                if (string.IsNullOrWhiteSpace(upgradedFacilityID) == false)
+                {
+                    _facilityRuntime.InitializeFacility(upgradedFacilityID);
+                    Debug.Log($"[InBuildingData] 시설 업그레이드 완료 | OldID={_facilityRuntime.FacilityID}, NewID={upgradedFacilityID}");
+                }
+                else
+                {
+                    Debug.LogWarning("[InBuildingData] 업그레이드 대상 FacilityID를 만들지 못했습니다.");
+                }
+            }
+            Debug.Log($"이용 요금 증가 {_facilityRuntime.UsageFee}");
         }
 
-        /*
-        _facilityRuntime.Gold = price;
-        */
+
+        _facilityRuntime.FurnitureGold = price;
+
 
         Debug.Log("[InBuildingData] SetLevelPrice의 price 직접 대입 기능은 사용하지 않습니다. 가격은 SO 기준입니다.");
         InBuildingWhiteTilesCreate();
     }
 
-    public void SetCurrentUseCount(int count)
+    public void SetCurrentCount(int useCount, int furnitureCount, int capacityFurnitureCount)
     {
-        _currentUseCount = count;
+        _currentUseCount = useCount;
+        _currentFeeFurnitureCount = furnitureCount;
+        _currentCapacityFurnitureCount = capacityFurnitureCount;
+        _currentFurnitureCount = furnitureCount + capacityFurnitureCount;
     }
 }
-
-/*
-유니티 적용 방법
-1. 기존 InBuildingData.cs를 이 코드로 교체합니다.
-2. Gold / UpgradePrice / DownGradePrice 관련 테스트 코드는 모두 막아둔 상태입니다.
-3. 이제 가격 관련 정보는 FacilityRuntime.UsageFee를 통해서만 확인하세요.
-4. 이후 업그레이드는 가격 증가가 아니라, 상위 시설 ID로 교체하는 방식으로 연결하면 됩니다.
-*/
